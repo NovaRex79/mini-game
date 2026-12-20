@@ -213,7 +213,7 @@ body.chat-open .overlay{padding-bottom:calc(225px + env(safe-area-inset-bottom))
         <div class="hero-title">🎰 구슬 충돌 룰렛 대결</div>
         <div class="hero-sub">같은 룰렛에서 구슬들이 서로 부딪히며 튕겨요.<br>가장 높은 숫자 칸에 멈춘 구슬이 그 판의 승자!</div>
       </div>
-      <label class="fld"><span>내 이름</span><input id="inName" type="text" maxlength="10" placeholder="이름 (예: 경환)" autocomplete="off"></label>
+      <label class="fld"><span>내 이름</span><input id="inName" type="text" maxlength="10" placeholder="이름 입력" autocomplete="off"></label>
       <div class="fld"><span>판수 (선승 수)</span>
         <div id="homeTargets" class="chips"></div>
       </div>
@@ -984,7 +984,7 @@ body.chat-open .overlay{padding-bottom:calc(225px + env(safe-area-inset-bottom))
         var c = COLORS[p.colorIdx % COLORS.length];
         return '<span class="mini-p"><i style="background:' + c.hex + '"></i>' + esc(p.name) + '</span>';
       }).join('') + '</div>' +
-      '<label class="fld"><span>내 이름</span><input id="joinName" type="text" maxlength="10" placeholder="이름 (예: 유리)" autocomplete="off" value="' + esc(S.myName) + '"></label>' +
+      '<label class="fld"><span>내 이름</span><input id="joinName" type="text" maxlength="10" placeholder="이름 입력" autocomplete="off" value="' + esc(S.myName) + '"></label>' +
       '<div class="my-color-preview"><span>내 구슬 색</span><span class="color-pill" style="--c:' + color.hex + '"><i></i>' + color.name + '</span></div>' +
       statusHtml +
       '<button class="btn primary" type="button" data-act="join-room"' + (canJoin ? '' : ' disabled') + '>' + (canJoin ? '입장하기' : '대기 중...') + '</button>' +
