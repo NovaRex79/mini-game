@@ -1995,6 +1995,7 @@ h1 {
   let autoJoinTries = 0;
   let joinGateUntil = 0;
   let joinGateTimer = 0;
+  let autoJoinTimer = 0;
   let finalShownRound = null;
   let lastTurnKey = '';
   let scrStick = null;
@@ -2329,6 +2330,8 @@ h1 {
     lastAutoJoinAt = 0;
     finalShownRound = null;
     lastTurnKey = '';
+    clearTimeout(joinGateTimer);
+    clearTimeout(autoJoinTimer);
     const self = readRoomSelf();
     joinGateUntil = (self && self.name && !self.left) ? Date.now() + 1500 : 0;
     $('#roomCodeBadge').textContent = code;
@@ -2384,6 +2387,9 @@ h1 {
       }
     } else if (registeredOdSeat != null) {
       registeredOdSeat = null;
+      // 서버 쪪 자리 가짜 정리 때문에 잠깐 사라졌을 수 있음 → 재입장이 끝날 때까지 입장 창을 잠시 미룬다
+      const selfLost = readRoomSelf();
+      if (selfLost && selfLost.name && !selfLost.left) joinGateUntil = Math.max(joinGateUntil, Date.now() + 1200);
     }
   }
 
@@ -2416,8 +2422,11 @@ h1 {
     if (!self || !self.name || self.left) return;
     if (autoJoinTries >= 4) return;
     const now = Date.now();
-    if (now < joinGateUntil) return;
-    if (now - lastAutoJoinAt < 900) return;
+    if (now - lastAutoJoinAt < 900) {
+      clearTimeout(autoJoinTimer);
+      autoJoinTimer = setTimeout(maybeAutoJoin, 950);
+      return;
+    }
     lastAutoJoinAt = now;
     autoJoinTries++;
     joinWithName(self.name, { seat: Number.isInteger(self.seat) ? self.seat : null, silent: true });
@@ -2468,7 +2477,7 @@ h1 {
     if (room) {
       if (!joinSheetOpen && mySeat == null && !spectator && Date.now() < joinGateUntil) {
         clearTimeout(joinGateTimer);
-        joinGateTimer = setTimeout(() => { renderJoinSheet(); }, Math.max(40, joinGateUntil - Date.now()) + 20);
+        joinGateTimer = setTimeout(() => { maybeAutoJoin(); renderJoinSheet(); }, Math.max(40, joinGateUntil - Date.now()) + 20);
       }
     }
   }
@@ -2603,7 +2612,13 @@ h1 {
           if (m) m.name = res.name;
           renderRoom();
         }
-      } else if (!opts.silent) {
+      } else if (opts.silent) {
+        // 자동 재입장 실패: 예전 연결의 onDisconnect 정리가 늦을 수 있으니 잠시 후 다시 시도
+        if (res.code !== 'NO_ROOM' && res.code !== 'OFFLINE' && autoJoinTries < 4) {
+          clearTimeout(autoJoinTimer);
+          autoJoinTimer = setTimeout(maybeAutoJoin, 1100);
+        }
+      } else {
         const msg = {
           DUP: '이미 입장한 이름이에요. 다른 이름을 쓰거나, 미리 적힌 내 자리를 눌러 주세요.',
           NO_BLANK: '빈 자리가 없어요. 아래 목록에서 미리 적힌 내 자리를 눌러 입장해 주세요.',
@@ -2687,8 +2702,9 @@ h1 {
     if (!room || !shouldShowJoinSheet()) {
       ov.hidden = true;
       if (room && !joinSheetOpen && mySeat == null && !spectator && Date.now() < joinGateUntil) {
+        maybeAutoJoin();
         clearTimeout(joinGateTimer);
-        joinGateTimer = setTimeout(renderJoinSheet, Math.max(40, joinGateUntil - Date.now()) + 20);
+        joinGateTimer = setTimeout(() => { maybeAutoJoin(); renderJoinSheet(); }, Math.max(40, joinGateUntil - Date.now()) + 20);
       }
       return;
     }
